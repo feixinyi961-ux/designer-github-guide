@@ -131,7 +131,9 @@ To accept the work, open the Pages address above. Double-clicking the local `ind
 
 ### 1. PR check: `showcase2026-check.yml`
 
-Runs when a pull request changes `showcase2026/**`. Fail if any one of these is not met:
+Runs when a pull request changes showcase files: `showcase2026/**`, `en/showcase2026/**`, the check scripts, and these two Actions.
+
+When a student submits from their own fork, fail if any one of these is not met:
 
 - Changed files may only be `showcase2026/projects/<project-id>.json` and `showcase2026/images/<project-id>-0[1-3].(jpg|jpeg|png|webp)`, where `<project-id>` is `<login>` or `<login>__<slug>`
 - A single PR may contain only one `<login>`, and may include several projects by that student
@@ -142,6 +144,8 @@ Runs when a pull request changes `showcase2026/**`. Fail if any one of these is 
 - `demo` is an empty string, or starts with `https://`
 - `description` is non-empty, has no line break, and is no more than 80 characters
 - `author` matches "family name with the first letter capitalized, given name all lowercase, one space between them", for example `Zhang san`. All projects by the same student must have the same `author`
+
+A maintenance pull request opened on this repository, used to change the guides, the page, or the scripts, is not checked against the student file list. It checks every project already on the wall. If any one of them is invalid, the check fails.
 
 When the check turns red, have the student paste the failure log back into the original AI conversation. They should not fix it by hand on the website.
 
@@ -155,9 +159,9 @@ Do not run this Action again when `manifest.json` itself changes. It would push 
 
 ## 6. How you review
 
-Look at the check first. If it is red, do not merge. Send the log back to the student.
+For a student submission, look at the check first. If it is red, do not merge. Send the log back to the student. For a teacher pull request that changes the guides, the page, or the scripts, wait until the check is green before merging.
 
-After it is green, look only at the content:
+After a student submission is green, look only at the content:
 
 - The name, the project name, and the one sentence belong to this student's work
 - `github` opens, is Public, and is the work itself. It must not be the showcase wall
@@ -185,6 +189,7 @@ When the same student submits again, it is still that PR, or a new commit on the
 | The work is a mini program and has no web address | Leave `demo` empty. Link only to GitHub |
 | After the merge, this person is not on the wall | See whether `showcase2026-manifest.yml` finished, and whether their `login` is in `manifest.json`. Then give Pages another minute or two |
 | The student changed the guide, the README, or another student's file | The check should fail. Have the AI restore the out-of-bounds changes and push again |
+| The teacher changes the guides, the page, or the scripts | Open the pull request on this repository. The check validates the existing projects. Merge after it passes |
 
 ---
 

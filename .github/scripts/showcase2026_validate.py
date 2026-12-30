@@ -199,11 +199,31 @@ def changed_paths(base):
     return paths
 
 
-def validate_pull_request(base):
-    paths = changed_paths(base)
-    if not paths:
-        return ["这次 PR 没有改动文件"]
+MAINTAINER_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 
+
+def is_maintainer_pr():
+    head = os.environ.get("PR_HEAD_REPO", "")
+    base = os.environ.get("PR_BASE_REPO", "")
+    association = os.environ.get("PR_AUTHOR_ASSOCIATION", "")
+    return bool(head) and head == base and association in MAINTAINER_ASSOCIATIONS
+
+
+def all_logins(root=Path("showcase2026")):
+    folder = root / "projects"
+    if not folder.is_dir():
+        return []
+    return sorted({login_of(path.stem) for path in folder.glob("*.json")}, key=str.lower)
+
+
+def validate_existing_projects(root=Path("showcase2026")):
+    errors = []
+    for login in all_logins(root):
+        errors.extend(validate_login(login, root))
+    return errors
+
+
+def validate_student_pull_request(paths):
     errors = []
     ids = set()
     for path in paths:
@@ -225,6 +245,15 @@ def validate_pull_request(base):
     if missing:
         return missing
     return validate_login(login)
+
+
+def validate_pull_request(base):
+    paths = changed_paths(base)
+    if not paths:
+        return ["这次 PR 没有改动文件"]
+    if is_maintainer_pr():
+        return validate_existing_projects()
+    return validate_student_pull_request(paths)
 
 
 def main():
